@@ -1,6 +1,7 @@
 import streamlit as st
 
-from portal_divas.home import render_home
+from portal_divas.pages.inicio import render_home
+from portal_divas.pages.sobredivas import render_sobredivas
 from portal_divas.styles import load_styles
 
 
@@ -12,4 +13,8 @@ st.set_page_config(
 )
 
 load_styles()
-render_home()
+
+if st.query_params.get("pagina") == "sobredivas":
+    render_sobredivas()
+else:
+    render_home()

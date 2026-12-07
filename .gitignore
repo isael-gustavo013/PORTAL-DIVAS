@@ -3,3 +3,5 @@ activate.sh
 __pycache__/
 *.py[cod]
 .streamlit/secrets.toml
+skills/
+portal_divas/assets/foto_melhorada.jpg
