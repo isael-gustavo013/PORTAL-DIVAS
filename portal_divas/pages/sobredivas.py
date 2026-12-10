@@ -8,17 +8,7 @@ _IMAGE_PATH = Path(__file__).resolve().parents[1] / "assets" / "foto_melhorada.j
 
 
 def _about_image_data_uri() -> str | None:
-    """Carrega a foto de st.secrets; usa o arquivo local como fallback."""
-    try:
-        secret_image = st.secrets.get("divas_photo_base64")
-    except (FileNotFoundError, KeyError):
-        secret_image = None
-
-    if secret_image:
-        image = "".join(secret_image.split())
-        base64.b64decode(image, validate=True)
-        return f"data:image/jpeg;base64,{image}"
-
+    """Carrega a foto versionada do projeto, se estiver disponível."""
     if not _IMAGE_PATH.is_file():
         return None
     image = base64.b64encode(_IMAGE_PATH.read_bytes()).decode("ascii")

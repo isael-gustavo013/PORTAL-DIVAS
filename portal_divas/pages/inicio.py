@@ -3,7 +3,6 @@ import json
 from pathlib import Path
 
 import streamlit as st
-import streamlit.components.v1 as components
 
 
 NAV_ITEMS = ["Início", "Sobre", "Conteúdos", "Projetos"]
@@ -159,7 +158,11 @@ window.addEventListener('load', reportHeight);
 </script>
 </body>
 </html>"""
-    components.html(carousel_html, height=470, scrolling=False)
+    st.iframe(
+        carousel_html,
+        height=470,
+        alt="Carrossel de destaques do Portal DIVAS",
+    )
 
 
 def _render_navigation() -> None:
