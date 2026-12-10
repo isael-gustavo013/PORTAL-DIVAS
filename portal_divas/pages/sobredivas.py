@@ -7,8 +7,20 @@ import streamlit as st
 _IMAGE_PATH = Path(__file__).resolve().parents[1] / "assets" / "foto_melhorada.jpg"
 
 
-@st.cache_data(show_spinner=False)
-def _about_image_data_uri() -> str:
+def _about_image_data_uri() -> str | None:
+    """Carrega a foto de st.secrets; usa o arquivo local como fallback."""
+    try:
+        secret_image = st.secrets.get("divas_photo_base64")
+    except (FileNotFoundError, KeyError):
+        secret_image = None
+
+    if secret_image:
+        image = "".join(secret_image.split())
+        base64.b64decode(image, validate=True)
+        return f"data:image/jpeg;base64,{image}"
+
+    if not _IMAGE_PATH.is_file():
+        return None
     image = base64.b64encode(_IMAGE_PATH.read_bytes()).decode("ascii")
     return f"data:image/jpeg;base64,{image}"
 
@@ -16,6 +28,15 @@ def _about_image_data_uri() -> str:
 def render_sobredivas() -> None:
     """Apresentação editorial do Portal DIVAS."""
     image = _about_image_data_uri()
+    intro_class = "about-intro" if image else "about-intro about-intro--no-photo"
+    photo_markup = (
+        f'''<figure class="about-photo">
+              <img src="{image}" alt="Participantes do DIVAS reunidos em um registro coletivo.">
+              <figcaption>Registro coletivo das pessoas que participaram do DIVAS.</figcaption>
+            </figure>'''
+        if image
+        else ""
+    )
     st.markdown(
         f"""
         <header class="topbar about-topbar">
@@ -41,16 +62,13 @@ def render_sobredivas() -> None:
         </header>
 
         <main class="about-page">
-          <section class="about-intro" aria-labelledby="about-title">
+          <section class="{intro_class}" aria-labelledby="about-title">
             <div class="about-intro-copy">
               <p class="section-eyebrow">SOBRE O PORTAL DIVAS</p>
               <h1 id="about-title">Um portal para conhecer ideias e iniciativas em movimento.</h1>
               <p class="about-lead">O DIVAS aproxima conhecimentos, pessoas e ações em um espaço feito para descobrir o que está acontecendo e entender o que move cada iniciativa.</p>
             </div>
-            <figure class="about-photo">
-              <img src="{image}" alt="Participantes do DIVAS reunidos em um registro coletivo.">
-              <figcaption>Registro coletivo das pessoas que participaram do DIVAS.</figcaption>
-            </figure>
+            {photo_markup}
           </section>
 
           <section class="about-story" id="proposito">
